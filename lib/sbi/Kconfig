@@ -58,6 +58,15 @@ config SBI_ECALL_DBTR
 	bool "Debug Trigger Extension"
 	default y
 
+config SMDBLTRP
+	bool "Smdbltrp (double-trap) MDT clearing in trap paths"
+	default y
+	help
+	  Clear mstatus.MDT (RV32: mstatush.MDT) at firmware entry and on
+	  every trap entry, so a trap taken while MDT is set is handled
+	  normally instead of escalating to the double-trap critical-error
+	  state.
+
 config SBIUNIT
 	bool "Enable SBIUNIT tests"
 	default n

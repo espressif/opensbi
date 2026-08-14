@@ -32,12 +32,14 @@
 .endm
 
 .macro CLEAR_MDT tmp
+#ifdef CONFIG_SMDBLTRP
 #if __riscv_xlen == 32
 	li 	\tmp, MSTATUSH_MDT
 	csrc	CSR_MSTATUSH, \tmp
 #else
 	li 	\tmp, MSTATUS_MDT
 	csrc	CSR_MSTATUS, \tmp
+#endif
 #endif
 .endm
 
