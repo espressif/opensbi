@@ -203,7 +203,11 @@ int sbi_trap_redirect(struct sbi_trap_regs *regs,
 		csr_write(CSR_SCAUSE, trap->cause);
 
 		/* Set MEPC to S-mode exception vector base */
+#ifdef CONFIG_SMCLIC
+		regs->mepc = csr_read(CSR_STVEC) & ~(ulong)0x3;
+#else
 		regs->mepc = csr_read(CSR_STVEC);
+#endif
 
 		/* Set MPP to S-mode */
 		regs->mstatus &= ~MSTATUS_MPP;

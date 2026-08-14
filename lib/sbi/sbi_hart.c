@@ -1074,7 +1074,9 @@ sbi_hart_switch_mode(unsigned long arg0, unsigned long arg1,
 		} else {
 			csr_write(CSR_STVEC, next_addr);
 			csr_write(CSR_SSCRATCH, 0);
+#ifndef CONFIG_SMCLIC
 			csr_write(CSR_SIE, 0);
+#endif
 			csr_write(CSR_SATP, 0);
 		}
 	} else if (next_mode == PRV_U) {

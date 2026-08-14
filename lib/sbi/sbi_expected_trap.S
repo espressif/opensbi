@@ -19,11 +19,21 @@
 	 * A4 <- temporary
 	 */
 
+#ifdef CONFIG_SMCLIC
+	.align 6
+#else
 	.align 3
+#endif
 	.global __sbi_expected_trap
 __sbi_expected_trap:
 	/* Without H-extension so, MTVAL2 and MTINST CSRs and GVA not available */
 	csrr	a4, CSR_MCAUSE
+#ifdef CONFIG_SMCLIC
+	/* CLIC mode leaves mpp/mpil state in mcause[30:12]; keep only the
+	 * 12-bit exception code so trap->cause matches the non-CLIC value. */
+	slli	a4, a4, (__riscv_xlen - 12)
+	srli	a4, a4, (__riscv_xlen - 12)
+#endif
 	REG_S	a4, SBI_TRAP_INFO_OFFSET(cause)(a3)
 	csrr	a4, CSR_MTVAL
 	REG_S	a4, SBI_TRAP_INFO_OFFSET(tval)(a3)
@@ -35,11 +45,21 @@ __sbi_expected_trap:
 	csrw	CSR_MEPC, a4
 	mret
 
+#ifdef CONFIG_SMCLIC
+	.align 6
+#else
 	.align 3
+#endif
 	.global __sbi_expected_trap_hext
 __sbi_expected_trap_hext:
 	/* With H-extension so, MTVAL2 and MTINST CSRs and GVA available */
 	csrr	a4, CSR_MCAUSE
+#ifdef CONFIG_SMCLIC
+	/* CLIC mode leaves mpp/mpil state in mcause[30:12]; keep only the
+	 * 12-bit exception code so trap->cause matches the non-CLIC value. */
+	slli	a4, a4, (__riscv_xlen - 12)
+	srli	a4, a4, (__riscv_xlen - 12)
+#endif
 	REG_S	a4, SBI_TRAP_INFO_OFFSET(cause)(a3)
 	csrr	a4, CSR_MTVAL
 	REG_S	a4, SBI_TRAP_INFO_OFFSET(tval)(a3)

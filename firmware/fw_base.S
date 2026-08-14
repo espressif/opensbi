@@ -413,7 +413,11 @@ _hartid_to_scratch:
 	ret
 
 	.section .entry, "ax", %progbits
+#ifdef CONFIG_SMCLIC
+	.align 6
+#else
 	.align 3
+#endif
 	.globl _start_hang
 _start_hang:
 	wfi
@@ -546,6 +550,16 @@ memcmp:
 
 .macro	TRAP_SAVE_INFO have_mstatush have_h_extension
 	csrr	t0, CSR_MCAUSE
+#ifdef CONFIG_SMCLIC
+	/* CLIC mcause carries previous-mode/interrupt-level state in
+	 * bits [30:12]. Keep only the interrupt bit (MSB) and the 12-bit
+	 * exception code so trap->cause holds a standard cause value. */
+	li	t2, 0xfff
+	srli	t1, t0, (__riscv_xlen - 1)
+	slli	t1, t1, (__riscv_xlen - 1)
+	and	t0, t0, t2
+	or	t0, t0, t1
+#endif
 	REG_S	t0, (SBI_TRAP_REGS_SIZE + SBI_TRAP_INFO_OFFSET(cause))(sp)
 	csrr	t0, CSR_MTVAL
 	REG_S	t0, (SBI_TRAP_REGS_SIZE + SBI_TRAP_INFO_OFFSET(tval))(sp)
@@ -636,7 +650,11 @@ memcmp:
 .endm
 
 	.section .entry, "ax", %progbits
+#ifdef CONFIG_SMCLIC
+	.align 6
+#else
 	.align 3
+#endif
 	.globl _trap_handler
 _trap_handler:
 	TRAP_SAVE_AND_SETUP_SP_T0

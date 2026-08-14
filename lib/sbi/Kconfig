@@ -67,6 +67,17 @@ config SMDBLTRP
 	  normally instead of escalating to the double-trap critical-error
 	  state.
 
+config SMCLIC
+	bool "Smclic (CLIC interrupt controller) trap handling"
+	default n
+	help
+	  Adjust the machine trap path for harts running in CLIC mode:
+	  64-byte-align the trap vectors, strip the CLIC state bits
+	  (mcause[30:12]) so trap->cause holds the standard RISC-V cause
+	  value, skip the S-mode handoff write to the CLIC-inactive sie
+	  CSR, and emulate S-mode sie/sip accesses with a software cache
+	  (only engaged on harts where those accesses trap).
+
 config SBIUNIT
 	bool "Enable SBIUNIT tests"
 	default n

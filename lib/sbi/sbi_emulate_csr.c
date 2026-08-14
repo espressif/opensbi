@@ -17,6 +17,16 @@
 #include <sbi/sbi_timer.h>
 #include <sbi/sbi_trap.h>
 
+#ifdef CONFIG_SMCLIC
+#include <sbi/sbi_hartmask.h>
+/*
+ * sie/sip are inactive in CLIC mode; on SoCs where S-mode access to them
+ * raises illegal-instruction, emulate them here instead.
+ */
+static unsigned long sie_cache[SBI_HARTMASK_MAX_BITS];
+static unsigned long sip_cache[SBI_HARTMASK_MAX_BITS];
+#endif /* CONFIG_SMCLIC */
+
 static bool hpm_allowed(int hpm_num, ulong prev_mode, bool virt)
 {
 	ulong cen = -1UL;
@@ -50,6 +60,20 @@ int sbi_emulate_csr_read(int csr_num, struct sbi_trap_regs *regs,
 	bool virt = sbi_regs_from_virt(regs);
 
 	switch (csr_num) {
+#ifdef CONFIG_SMCLIC
+	case CSR_SIE:
+		if (prev_mode == PRV_S && !virt)
+			*csr_val = sie_cache[current_hartid()];
+		else
+			ret = SBI_ENOTSUPP;
+		break;
+	case CSR_SIP:
+		if (prev_mode == PRV_S && !virt)
+			*csr_val = sip_cache[current_hartid()];
+		else
+			ret = SBI_ENOTSUPP;
+		break;
+#endif
 	case CSR_HTIMEDELTA:
 		if (prev_mode == PRV_S && !virt)
 			*csr_val = sbi_timer_get_delta();
@@ -156,6 +180,20 @@ int sbi_emulate_csr_write(int csr_num, struct sbi_trap_regs *regs,
 	bool virt = sbi_regs_from_virt(regs);
 
 	switch (csr_num) {
+#ifdef CONFIG_SMCLIC
+	case CSR_SIE:
+		if (prev_mode == PRV_S && !virt)
+			sie_cache[current_hartid()] = csr_val;
+		else
+			ret = SBI_ENOTSUPP;
+		break;
+	case CSR_SIP:
+		if (prev_mode == PRV_S && !virt)
+			sip_cache[current_hartid()] = csr_val;
+		else
+			ret = SBI_ENOTSUPP;
+		break;
+#endif
 	case CSR_HTIMEDELTA:
 		if (prev_mode == PRV_S && !virt)
 			sbi_timer_set_delta(csr_val);
