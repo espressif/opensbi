@@ -14,6 +14,10 @@ config FDT_IRQCHIP_APLIC
 	select IRQCHIP_APLIC
 	default n
 
+config FDT_IRQCHIP_CLIC
+	bool "Core-Local Interrupt Controller (CLIC) v0.9 FDT driver"
+	default n
+
 config FDT_IRQCHIP_IMSIC
 	bool "Incoming Message Signalled Interrupt Controller (IMSIC) FDT driver"
 	select IRQCHIP_IMSIC

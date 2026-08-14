@@ -13,6 +13,9 @@ libsbiutils-objs-$(CONFIG_FDT_IRQCHIP) += irqchip/fdt_irqchip_drivers.carray.o
 carray-fdt_irqchip_drivers-$(CONFIG_FDT_IRQCHIP_APLIC) += fdt_irqchip_aplic
 libsbiutils-objs-$(CONFIG_FDT_IRQCHIP_APLIC) += irqchip/fdt_irqchip_aplic.o
 
+carray-fdt_irqchip_drivers-$(CONFIG_FDT_IRQCHIP_CLIC) += fdt_irqchip_clic
+libsbiutils-objs-$(CONFIG_FDT_IRQCHIP_CLIC) += irqchip/fdt_irqchip_clic.o
+
 carray-fdt_irqchip_drivers-$(CONFIG_FDT_IRQCHIP_IMSIC) += fdt_irqchip_imsic
 libsbiutils-objs-$(CONFIG_FDT_IRQCHIP_IMSIC) += irqchip/fdt_irqchip_imsic.o
 
