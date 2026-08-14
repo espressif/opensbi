@@ -68,6 +68,13 @@ config PLATFORM_THEAD
 	select THEAD_C9XX_PMU
 	default n
 
+config PLATFORM_ESPRESSIF_ESP32S31
+	bool "Espressif ESP32-S31 (RV32 CLIC) support"
+	select FDT_SERIAL_ESPRESSIF
+	select FDT_IRQCHIP_CLIC
+	select SMCLIC
+	default n
+
 source "$(OPENSBI_SRC_DIR)/platform/generic/andes/Kconfig"
 source "$(OPENSBI_SRC_DIR)/platform/generic/thead/Kconfig"
 
