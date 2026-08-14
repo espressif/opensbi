@@ -49,6 +49,11 @@ config FDT_SERIAL_UART8250
 	select SERIAL_UART8250
 	default n
 
+config FDT_SERIAL_ESPRESSIF
+	bool "Espressif UART FDT driver"
+	select SERIAL_ESPRESSIF
+	default n
+
 config FDT_SERIAL_XILINX_UARTLITE
 	bool "Xilinx UART Lite FDT driver"
 	select SERIAL_XILINX_UARTLITE
@@ -82,6 +87,10 @@ config SERIAL_LITEX
 
 config SERIAL_UART8250
 	bool "8250 UART support"
+	default n
+
+config SERIAL_ESPRESSIF
+	bool "Espressif UART support"
 	default n
 
 config SERIAL_XILINX_UARTLITE
