@@ -19,9 +19,14 @@
  */
 #define CLIC_CTRL_OFFSET        0x1000U
 
-/* cliccfg (offset 0): bits[6:5] = nmbits, selects per-source M/S mode. */
-#define CLICCFG_NMBITS_MASK     0x60U
-#define CLICCFG_NMBITS_1        (1U << 5)
+/*
+ * cliccfg (offset 0): nmbits[5:4] selects whether clicintattr.mode is
+ * honoured. The per-mode nlbits fields (mnlbits[3:0], snlbits[19:16]) are left
+ * at their reset value of 0, so every source of a mode decodes to the same
+ * level and none preempts another.
+ */
+#define CLICCFG_NMBITS_MASK     0x00000030U
+#define CLICCFG_NMBITS_1        (1U << 4)
 
 #define CLIC_INTIP_OFF(s)       (CLIC_CTRL_OFFSET + (s) * 4 + 0)
 #define CLIC_INTIE_OFF(s)       (CLIC_CTRL_OFFSET + (s) * 4 + 1)
