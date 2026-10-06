@@ -3,10 +3,6 @@
  *
  * ESP32-S31 platform_override module.
  *
- * Single-hart RV32 CLIC-mode port. The generic platform owns the FDT,
- * the console (fdt_serial_espressif) and the boot flow; this module does
- * the S31 silicon bring-up in early_init and registers a system-reset
- * device and a vendor SBI ecall for DMA cache maintenance.
  */
 
 #include <sbi/riscv_asm.h>
@@ -123,6 +119,7 @@ static int esp32s31_early_init(bool cold_boot, const void *fdt,
 
 	s31_apm_init();
 	sbi_system_reset_add_device(&s31_reset);
+	s31_hsm_register();
 
 	return 0;
 }
