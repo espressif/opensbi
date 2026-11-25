@@ -60,7 +60,6 @@ static int s31_system_reset_check(u32 type, u32 reason)
 	switch (type) {
 	case SBI_SRST_RESET_TYPE_COLD_REBOOT:
 	case SBI_SRST_RESET_TYPE_WARM_REBOOT:
-	case SBI_SRST_RESET_TYPE_SHUTDOWN:
 		return 1;
 	}
 	return 0;
