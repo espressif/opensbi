@@ -51,18 +51,15 @@
 /* Slack over the source dtb for the generic platform's in-place fixups. */
 #define S31_FIXUP_FDT_SIZE	0x3000
 
-/* LP_AONCLKRST_HPCORE0_RESET_CTRL_REG @ 0x2070103C — bit 20 is the
- * write-to-trigger HP core 0 software reset, used to service SBI
- * shutdown / reboot requests. */
-#define LP_AONCLKRST_HPCORE0_RESET_CTRL_REG  0x2070103CU
-#define HPCORE_SW_RESET                      (1U << 20)
+/* Full digital-system reset used by the ROM software_reset() routine. */
+#define LP_SYSTEM_SYS_CTRL_REG	0x20700008U
+#define LP_SYSTEM_SYS_SW_RST	(1U << 1)
 
 static int s31_system_reset_check(u32 type, u32 reason)
 {
 	switch (type) {
 	case SBI_SRST_RESET_TYPE_COLD_REBOOT:
 	case SBI_SRST_RESET_TYPE_WARM_REBOOT:
-	case SBI_SRST_RESET_TYPE_SHUTDOWN:
 		return 1;
 	}
 	return 0;
@@ -70,10 +67,9 @@ static int s31_system_reset_check(u32 type, u32 reason)
 
 static void s31_system_reset(u32 type, u32 reason)
 {
-	writel(HPCORE_SW_RESET, (void *)LP_AONCLKRST_HPCORE0_RESET_CTRL_REG);
+	writel(readl((void *)LP_SYSTEM_SYS_CTRL_REG) | LP_SYSTEM_SYS_SW_RST,
+	       (void *)LP_SYSTEM_SYS_CTRL_REG);
 
-	/* If the reset doesn't take effect (e.g. shutdown on a chip with no
-	 * power-down path), spin in WFI so we don't return into garbage. */
 	while (1)
 		__asm__ __volatile__("wfi");
 }
